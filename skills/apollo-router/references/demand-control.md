@@ -120,11 +120,13 @@ Nested dot-separated paths in `slicingArguments` (e.g., `"input.pagination.first
 | `cost.actual` | Actual operation cost |
 | `cost.estimated` | Estimated operation cost |
 | `cost.delta` | Estimated minus actual |
-| `cost.result` | `COST_OK` or `COST_ESTIMATED_TOO_EXPENSIVE` |
+| `cost.result` | `COST_OK`, `COST_ESTIMATED_TOO_EXPENSIVE`, or `COST_ACTUAL_TOO_EXPENSIVE` |
 
 ### Selectors
 
-Use in custom events or instruments:
+The `cost` selector (`estimated`, `actual`, `delta`, or `result`) works anywhere supergraph selectors do, such as event conditions.
+
+Enable the built-in `cost.estimated` instrument with the `cost.result` attribute:
 
 ```yaml
 telemetry:
@@ -132,11 +134,9 @@ telemetry:
     instruments:
       supergraph:
         cost.estimated:
-          type: histogram
-          unit: cost
-          description: "Estimated operation cost"
-          value:
-            cost: estimated
+          attributes:
+            cost.result: true
+            graphql.operation.name: true
 ```
 
 ## Coprocessor Context Keys
@@ -145,7 +145,7 @@ telemetry:
 |-----|-------------|
 | `apollo::demand_control::estimated_cost` | Estimated cost |
 | `apollo::demand_control::actual_cost` | Actual cost |
-| `apollo::demand_control::result` | `COST_OK` or `COST_TOO_EXPENSIVE` |
+| `apollo::demand_control::result` | `COST_OK`, `COST_ESTIMATED_TOO_EXPENSIVE`, or `COST_ACTUAL_TOO_EXPENSIVE` |
 | `apollo::demand_control::estimated_cost_by_subgraph` | Cost map per subgraph |
 | `apollo::demand_control::actual_cost_by_subgraph` | Actual cost map per subgraph |
 | `apollo::demand_control::result_by_subgraph` | Result map per subgraph |

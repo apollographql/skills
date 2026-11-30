@@ -138,7 +138,9 @@ response_cache:
 
 ### Connector response caching
 
-Cache responses from REST API connectors. Each connector source can have its own TTL and Redis configuration. Use `cache_key_headers` to include specific request headers in cache keys when responses vary by header.
+Cache responses from REST API connectors (Router v2.19.0+). Each connector source can have its own TTL and Redis configuration.
+
+`connector.all.cache_key_headers` is required: the router refuses to start without it. List every request header the REST API varies its response on, such as `Authorization` or a tenant header. A header left out makes different callers share one cached response, which can leak one user's data to another. An empty list (`[]`) is valid only when the response is the same for every caller.
 
 ```yaml
 response_cache:
@@ -147,7 +149,8 @@ response_cache:
     all:
       enabled: true
       ttl: 30s
-      cache_key_headers: []            # request headers to include in cache key
+      cache_key_headers:               # required; every header the REST API varies on
+        - Authorization
       redis:
         urls: ["${env.CACHE_REDIS_URL:-redis://localhost:6379}"]
       invalidation:
@@ -373,7 +376,6 @@ response_cache:
     header_name: "Cache-Tag"       # default; use "Surrogate-Key" for Fastly
     header_delimiter: ","          # default; use " " for Fastly
     max_bytes: 16384               # default 16KB (matches Cloudflare limit)
-    experimental_on_overflow: truncate  # or "drop"
   subgraph:
     all:
       enabled: true

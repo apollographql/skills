@@ -161,9 +161,9 @@ Jaeger must have `COLLECTOR_OTLP_ENABLED=true` and expose ports 4317/4318.
 
 ### Zipkin (deprecated)
 
-> The native Zipkin exporter is deprecated and will be removed in the next major Router version. Use OTLP instead — Zipkin supports OTLP ingestion natively.
+> The native Zipkin exporter is deprecated and will be removed in the next major Router version. Prefer OTLP, but only when the Zipkin server can ingest it: stock Zipkin accepts only Zipkin formats on port 9411, and OTLP ingestion needs the [zipkin-otel](https://github.com/openzipkin-contrib/zipkin-otel) module (or an OpenTelemetry Collector in front of Zipkin).
 
-**Legacy config (still functional in v2):**
+**Native exporter (still works in v2, and the only option for a stock Zipkin server):**
 
 ```yaml
 telemetry:
@@ -174,7 +174,7 @@ telemetry:
         endpoint: http://zipkin:9411/api/v2/spans
 ```
 
-**Recommended replacement (OTLP):**
+**Recommended replacement (OTLP, requires zipkin-otel on the Zipkin server):**
 
 ```yaml
 telemetry:

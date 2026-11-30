@@ -54,6 +54,8 @@ Quick guide:
 
 Store the selection as `ROUTER_VERSION=v1|v2` to gate all subsequent template generation.
 
+For v2, also ask for the exact version (`router --version`) when the config includes `limits`. The `limits` shape changed in v2.15.0, so store it as `ROUTER_MINOR` and pick the shape from it (see Ground Rules).
+
 ## Step 2: Environment Selection
 
 Ask: **Production** or **Development**?
@@ -156,7 +158,8 @@ Operation depth limit controls how deeply nested a query can be.
   Tip: Run your router in warn_only mode first to see what depths your
   real traffic actually uses, then tighten:
     limits:
-      warn_only: true
+      router:            # v2.15.0+; on v1 and v2.0–v2.14 put warn_only directly under limits
+        warn_only: true
 
 What max_depth would you like? [default: 50]
 ```
@@ -316,7 +319,7 @@ If the user asks for executable shell commands, provide them on request. Otherwi
 router [OPTIONS]
 
 Options:
-  -s, --supergraph <PATH>              Path to supergraph schema file (or URLs)
+  -s, --supergraph <PATH>              Path to supergraph schema file
   -c, --config <PATH>                  Path to router.yaml configuration
       --dev                            Enable development mode
       --hr, --hot-reload               Watch for config/schema changes
@@ -326,7 +329,7 @@ Options:
       --apollo-key-path <PATH>         Path to file containing API key
       --graph-artifact-reference <REF> OCI reference to graph artifact
       --apollo-uplink-endpoints <URLs> Custom Uplink URL(s)
-      --apollo-uplink-timeout <SECS>   Uplink poll timeout (default: 30s)
+      --apollo-uplink-timeout <DURATION> Uplink poll timeout (default: 30s)
       --anonymous-telemetry-disabled   Disable anonymous usage telemetry
   -V, --version                        Print version
   -h, --help                           Print help
@@ -385,4 +388,4 @@ Subcommands:
 - USE per-subgraph demand control limits (v2.12.0+) when subgraphs have different cost profiles
 - NOTE that the Jaeger native tracing exporter was removed in v2 — use OTLP to send traces to Jaeger
 - NOTE that the Zipkin native exporter is deprecated — recommend OTLP as replacement
-- USE `limits.router.max_depth` (nested under `router`) for v2 operation limits, not flat `limits.max_depth`
+- USE `limits.router.*` (for example `limits.router.max_depth`) on Router v2.15.0+, and the flat `limits.*` shape on v1 and v2.0–v2.14, which reject `limits.router`

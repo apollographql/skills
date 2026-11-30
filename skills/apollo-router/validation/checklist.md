@@ -28,6 +28,7 @@ Run through this checklist after generating a `router.yaml` to catch common mist
   - v1: duration string (`max_age: 24h`)
   - v2: duration string (`max_age: 24h`)
 - [ ] **Limits key is correct**: Use `limits` (v1.17+ and v2), not `preview_operation_limits`
+- [ ] **Limits shape matches the version**: `limits.router.*` on v2.15.0+, flat `limits.*` on v1 and v2.0–v2.14
 - [ ] **Connectors key is correct** (if applicable): early v2 preview = `preview_connectors`, current v2 GA = `connectors`
 
 ## Operational

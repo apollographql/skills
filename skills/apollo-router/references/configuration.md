@@ -123,24 +123,7 @@ cors:
 
 Per-policy fields (`allow_credentials`, `allow_headers`, `expose_headers`, `methods`, `max_age`) inherit from global defaults unless explicitly overridden. Set `methods: []` in a policy to allow no methods for that origin.
 
-Additional v2 CORS options (`match_origins`, `expose_headers`, `private_network_access`):
-
-```yaml
-cors:
-  policies:
-    - origins:
-        - "https://app.example.com"
-      match_origins:
-        - "https://*.example.com"    # Regex origin matching
-      allow_headers:
-        - Content-Type
-        - Authorization
-      expose_headers:
-        - X-Custom-Response-Header   # Headers exposed to browser JS
-  private_network_access:             # Enable Private Network Access preflight
-    access_id: "01:23:45:67:89:0A"
-    access_name: "my-corp device"
-```
+`match_origins` entries are regular expressions, so anchor them and escape dots (`^https://.*\.example\.com$`); a glob such as `https://*.example.com` matches nothing. `private_network_access` is set per policy only.
 
 ## Subgraph Configuration
 
@@ -356,7 +339,7 @@ You can opt individual requests out of enforcement from a Rhai script or coproce
 
 ## Limits and Security
 
-All operation and network limits are nested under `limits.router`. Subgraph and connector response size limits are separate sections.
+On Router v2.15.0+, all operation and network limits are nested under `limits.router`, and subgraph and connector response size limits are separate sections. Routers v2.0–v2.14 reject `limits.router`: put the same request fields directly under `limits` (for example `limits.max_depth`) and omit `limits.subgraph`/`limits.connector`. v2.15.0+ still loads the flat shape but logs an error asking you to upgrade the config, so `router config upgrade` it.
 
 ```yaml
 limits:
