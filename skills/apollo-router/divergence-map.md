@@ -61,6 +61,8 @@ Distinct from APQ. The config key changed across v1 preview → GA:
 
 Both v1.17+ and v2 use `limits`. Only very old v1 installs use `preview_operation_limits`.
 
+Router v2.15.0 moved the request limits under `limits.router` and added `limits.subgraph` and `limits.connector` for response size limits. v1 and v2.0–v2.14 use the flat `limits.*` shape and reject `limits.router`. v2.15.0+ still loads the flat shape but logs an error until you run `router config upgrade`.
+
 ## Connectors (Router v2 only)
 
 Connectors are a Router v2 feature. The relevant schema difference is early v2 preview vs current v2 GA:
@@ -85,8 +87,7 @@ Telemetry templates are largely compatible. v2 uses OTLP-first reporting.
 
 ## Traffic Shaping
 
-Schema is identical between v1 and v2. Behavioral change: v2 returns **HTTP 429**
-for rate-limited requests (restored in v2.1.0 after briefly returning 503 in v2.0.0).
+Schema is identical between v1 and v2. Behavioral change: v2 returns **HTTP 503** for rate-limited requests (changed to 503 in v2.13.0; earlier v2 versions returned 429).
 
 ## Context Keys (Coprocessors)
 

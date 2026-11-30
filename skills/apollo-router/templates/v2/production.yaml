@@ -5,7 +5,7 @@
 
 supergraph:
   listen: 0.0.0.0:4000
-  path: /graphql
+  path: /
   introspection: false
   query_planning:
     cache:
@@ -57,13 +57,15 @@ authorization:
 # ── Operation Limits ───────────────────────────────────────────
 # Tip: Start with warn_only: true to observe real traffic, then enforce.
 # Router default for max_depth is 100; 50 is a balanced starting point.
+# v2.15.0+ shape. For v2.0–v2.14, move these fields directly under `limits`.
 limits:
-  http_max_request_bytes: 2000000
-  max_depth: 50
-  max_height: 200
-  max_aliases: 30
-  max_root_fields: 20
-  # warn_only: true  # Uncomment during initial rollout to log without rejecting
+  router:
+    http_max_request_bytes: 2000000
+    max_depth: 50
+    max_height: 200
+    max_aliases: 30
+    max_root_fields: 20
+    # warn_only: true  # Uncomment during initial rollout to log without rejecting
 
 # ── Traffic Shaping ────────────────────────────────────────────
 # NOTE: global_rate_limit under `router:` limits CLIENT requests.

@@ -136,6 +136,34 @@ response_cache:
           urls: ["${env.PRODUCTS_REDIS_URL:-redis://products-cache:6379}"]
 ```
 
+### Connector response caching
+
+Cache responses from REST API connectors (Router v2.19.0+). Each connector source can have its own TTL and Redis configuration.
+
+`connector.all.cache_key_headers` is required: the router refuses to start without it. List every request header the REST API varies its response on, such as `Authorization` or a tenant header. A header left out makes different callers share one cached response, which can leak one user's data to another. An empty list (`[]`) is valid only when the response is the same for every caller.
+
+```yaml
+response_cache:
+  enabled: true
+  connector:
+    all:
+      enabled: true
+      ttl: 30s
+      cache_key_headers:               # required; every header the REST API varies on
+        - Authorization
+      redis:
+        urls: ["${env.CACHE_REDIS_URL:-redis://localhost:6379}"]
+      invalidation:
+        enabled: false
+    sources:
+      products.rest:
+        ttl: 5m
+        cache_key_headers:
+          - Accept-Language             # vary cache by language
+        redis:
+          urls: ["${env.PRODUCTS_REDIS_URL:-redis://products-cache:6379}"]
+```
+
 ### Redis URL formats
 
 | Scheme | Description |
@@ -335,6 +363,36 @@ If tags depend on runtime data (not entity keys or field args), set them in the 
     "extensions": {"apolloCacheTags": ["homepage", "featured"]}
   }
   ```
+
+### CDN invalidation (v2.17.0+)
+
+Emit cache tags as HTTP response headers so CDN edge caches (Cloudflare, Fastly) can purge entries when data changes. Works independently of Redis invalidation.
+
+```yaml
+response_cache:
+  enabled: true
+  cdn_invalidation:
+    enabled: true
+    header_name: "Cache-Tag"       # default; use "Surrogate-Key" for Fastly
+    header_delimiter: ","          # default; use " " for Fastly
+    max_bytes: 16384               # default 16KB (matches Cloudflare limit)
+  subgraph:
+    all:
+      enabled: true
+      redis:
+        urls: ["${env.CACHE_REDIS_URL:-redis://localhost:6379}"]
+```
+
+Three tiers of labels are emitted in order of granularity: subgraph (`subgraph-{name}`), type (`type-{subgraph}-{Type}`), and tag (from `@cacheTag` values). Labels are packed coarsest-first; the finest-grained labels are truncated if `max_bytes` is exceeded.
+
+### `include_cache_control_header_on_router_response`
+
+Controls whether the router includes a `Cache-Control` header on client responses. Defaults to `true`.
+
+```yaml
+response_cache:
+  include_cache_control_header_on_router_response: false  # suppress Cache-Control on client responses
+```
 
 ## Customization
 

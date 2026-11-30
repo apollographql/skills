@@ -39,3 +39,7 @@ If you have early v2 preview config:
 ```bash
 router config validate router.yaml
 ```
+
+## Response Caching for Connectors
+
+Router v2.19.0+ can cache connector HTTP responses with the `response_cache.connector` block. See [Connector response caching](response-caching.md#connector-response-caching) for configuration, including how to choose `cache_key_headers` safely.
