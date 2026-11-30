@@ -125,7 +125,7 @@ rover auth whoami
 
 ## Credential Storage
 
-Rover stores API keys in the OS native keychain when available (macOS Keychain, Windows Credential Manager, Linux secret service). If the keychain is unavailable, Rover falls back to an encrypted file-based store in the config directory.
+Rover stores OAuth logins and API keys in the OS credential store under the service name `rover` (macOS Keychain, Windows Credential Manager, or the Linux kernel keyring). If no credential store is available, Rover falls back to a plaintext `credentials.json` file in the config directory that only your user can read and write (mode `0600`).
 
 Error E046 indicates Rover cannot read, write, or delete a credential. Re-run `rover config auth` to re-save the credential. If the issue persists, check your OS keychain configuration.
 

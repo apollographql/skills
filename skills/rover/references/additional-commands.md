@@ -128,8 +128,8 @@ rover plugin install router@=1.57.1
 # Install globally (shared by all projects)
 rover plugin install router@=1.57.1 --global
 
-# Install relative to a specific manifest
-rover plugin install router@=1.57.1 --manifest-path ./supergraph.yaml
+# Install into the project whose manifest this is (creates the project if needed)
+rover plugin install router@=1.57.1 --manifest-path .rover/rover.yaml
 
 # Use already-installed plugin (never download)
 rover plugin install router@=1.57.1 --no-download
@@ -144,15 +144,15 @@ rover plugin install router@=1.57.1 --force
 rover plugin install router@=1.57.1 --elv2-license accept
 ```
 
-By default, plugins install relative to the project manifest. Use `--global` to install into `~/.rover/bin/` for use across all projects. Use `--no-download` to require a previously installed version. Commands like `rover dev` and `rover supergraph compose` install plugins automatically when needed. Use `rover plugin install` to pre-install in CI or air-gapped environments.
+Inside a project (a `.rover/` directory found by searching up from the working directory), plugins install into `.rover/bin/`; otherwise they install globally into `~/.rover/bin/`. Use `--global` to install globally from inside a project, and `--manifest-path .rover/rover.yaml` to create a project. Use `--no-download` to require a previously installed version. Commands like `rover dev` and `rover supergraph compose` install plugins automatically when needed. Use `rover plugin install` to pre-install in CI or air-gapped environments. See [Project Configuration](project-config.md) for `rover.yaml` and the lockfile.
 
 **Version formats:**
 
 | Format | Meaning |
 |--------|---------|
 | `=1.57.1` | Exact version |
-| `1` | Latest 1.x release |
-| `latest-2` | Latest 2.x release |
+| `2` | Latest 2.x release |
+| `latest` | Latest release (for `router` and `supergraph`, the latest 2.x) |
 
 ## rover license
 

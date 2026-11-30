@@ -190,7 +190,7 @@ subgraphs:
 
 | Option | Description | Default |
 |--------|-------------|---------|
-| `--supergraph-config, -s <PATH>` | Path to supergraph config | Required |
+| `--supergraph-config <PATH>` | Path to supergraph config. Can't be combined with `--url`, `--name`, or `--schema` | None |
 | `--graph-ref <REF>` | GraphOS variant for baseline | None |
 | `--supergraph-port, -p <PORT>` | Supergraph listen port | 4000 |
 | `--supergraph-address <ADDRESS>` | Supergraph listen address | 127.0.0.1 |

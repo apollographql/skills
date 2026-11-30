@@ -104,7 +104,6 @@ Full reference, ranking rules, and the save-once pattern: [Schema Exploration](#
 | `rover supergraph compose` | Compose supergraph locally | Local testing |
 | `rover supergraph config` | Expand or get JSON schema for supergraph.yaml | Config validation |
 | `rover dev` | Local supergraph development | Development workflow |
-| `rover lsp` | Start a language server for schema editing | Editor integration |
 | `rover graph publish` | Publish monograph schema | Non-federated graphs |
 | `rover schema describe` | Explore a schema by coordinate; **takes SDL via stdin/file, not a graph ref** — pipe from `rover graph fetch` | Agent schema discovery |
 | `rover schema search` | Search a schema by keyword; **takes SDL via stdin/file, not a graph ref** — pipe from `rover graph fetch` | Agent schema discovery |
@@ -305,11 +304,10 @@ rover subgraph publish $APOLLO_GRAPH_REF \
   --routing-url $ROUTING_URL \
   --check
 
-# Option 2: Separate check then publish
+# Option 2: Separate check, then publish only if the check passes
 rover subgraph check $APOLLO_GRAPH_REF \
   --name $SUBGRAPH_NAME \
-  --schema ./schema.graphql
-
+  --schema ./schema.graphql &&
 rover subgraph publish $APOLLO_GRAPH_REF \
   --name $SUBGRAPH_NAME \
   --schema ./schema.graphql \

@@ -15,36 +15,35 @@ rover lsp --supergraph-config supergraph.yaml
 rover lsp --supergraph-config supergraph.yaml --polling-interval 10
 ```
 
-The LSP reads `supergraph.yaml` to discover subgraph schemas, watches for file changes, and reports composition diagnostics to the editor.
+With `--supergraph-config`, the LSP reads that `supergraph.yaml` to discover subgraph schemas, watches for file changes, and reports composition diagnostics to the editor. Without it, the LSP starts with no composition, so it produces no composition diagnostics.
 
 ## Options
 
 | Option | Description | Default |
 |--------|-------------|---------|
-| `--supergraph-config <PATH>` | Path to supergraph config file | Auto-detected |
+| `--supergraph-config <PATH>` | Absolute path to the supergraph config file. Without it, no composition diagnostics are produced | None |
 | `--polling-interval, -i <SECONDS>` | Interval for polling introspection-based subgraphs | 5 |
 | `--skip-update` | Skip plugin auto-update checks | false |
 | `--elv2-license <accept\|warn>` | Accept ELv2 license non-interactively | Prompt |
 
 ## Editor Integration
 
-The LSP communicates over stdin/stdout using the Language Server Protocol. Configure your editor to launch `rover lsp` as a language server for `.graphql` files.
+`rover lsp` is hidden from `rover --help` because editor extensions launch it for you. It communicates over stdin/stdout using the Language Server Protocol.
 
 ### VS Code
 
-Add to your VS Code settings or use an extension that supports custom language servers:
+Install the Apollo GraphQL extension, then add a `rover` key to `apollo.config.json` (or `apollo.config.yaml`) at the project root. The extension then runs Rover for composition diagnostics:
 
-```json
+```jsonc
 {
-  "languageServer": {
-    "rover": {
-      "command": "rover",
-      "args": ["lsp", "--supergraph-config", "supergraph.yaml"],
-      "filetypes": ["graphql"]
-    }
+  "rover": {
+    // optional; defaults to supergraph.yaml in the folder of this config file
+    "supergraphConfig": "./supergraph.yaml"
   }
 }
 ```
+
+`{ "rover": {} }` is enough when `rover` is on your `PATH` and `supergraph.yaml` sits beside the config file.
 
 ## What It Provides
 

@@ -106,7 +106,7 @@ subgraphs:
     schema:
       subgraph_url: http://localhost:4001/graphql
       introspection_headers:
-        Authorization: Bearer ${AUTH_TOKEN}
+        Authorization: Bearer ${env.AUTH_TOKEN}
         X-Custom-Header: value
 ```
 
@@ -173,7 +173,7 @@ subgraphs:
     schema:
       subgraph_url: http://localhost:4004/graphql
       introspection_headers:
-        Authorization: Bearer ${ORDERS_TOKEN}
+        Authorization: Bearer ${env.ORDERS_TOKEN}
 ```
 
 ## supergraph config expand
@@ -261,11 +261,11 @@ Use environment variables in config:
 ```yaml
 subgraphs:
   products:
-    routing_url: ${PRODUCTS_URL}
+    routing_url: ${env.PRODUCTS_URL}
     schema:
-      subgraph_url: ${PRODUCTS_URL}
+      subgraph_url: ${env.PRODUCTS_URL}
       introspection_headers:
-        Authorization: Bearer ${PRODUCTS_TOKEN}
+        Authorization: Bearer ${env.PRODUCTS_TOKEN}
 ```
 
 ```bash

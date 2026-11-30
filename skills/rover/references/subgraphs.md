@@ -100,8 +100,6 @@ rover subgraph publish my-graph@production \
 | `--check` | Run schema checks before publishing; abort if checks fail |
 | `--changelog-message <MESSAGE>` | Associate a message with the publish in the Studio changelog |
 | `--use-example-schema` | Publish a placeholder schema (`type Query { helloWorld: String }`) with URL `https://example.com`. Mutually exclusive with `--schema` |
-| `--no-launch` | Publish without triggering a launch |
-| `--async-launch` | Return immediately without waiting for launch completion |
 | `--include-contract-checks` | With `--check`, also fail if downstream contract variant builds fail |
 
 With `--check`, Rover runs `subgraph check` before publishing and aborts if the check fails.

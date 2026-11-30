@@ -75,8 +75,6 @@ rover graph publish my-graph@production \
 | `--schema <PATH>` | Schema file path or `-` for stdin (required) |
 | `--check` | Run schema checks before publishing; abort if checks fail |
 | `--changelog-message <MESSAGE>` | Associate a message with the publish in the Studio changelog |
-| `--no-launch` | Publish without triggering a launch |
-| `--async-launch` | Return immediately without waiting for launch completion |
 
 By default, publish triggers a launch and polls until it completes. A failed launch fails the command.
 
