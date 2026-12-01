@@ -92,6 +92,24 @@ headers:
           from_context: apollo_telemetry::trace_id
 ```
 
+### Headers from Request Body
+
+```yaml
+headers:
+  all:
+    request:
+      # Insert from request body using JSON path
+      - insert:
+          name: X-Operation-Name
+          path: ".operationName"
+          default: "UNKNOWN"
+
+      # Nested JSON path
+      - insert:
+          name: X-App-Name
+          path: ".extensions.metadata[0].app_name"
+```
+
 ## Removing Headers
 
 Remove headers before sending to subgraphs or clients.
@@ -267,3 +285,65 @@ headers:
       - propagate:
           named: X-Organization-Id
 ```
+
+## Header Masking (v2.16.0+)
+
+The router automatically masks sensitive header values in logs, telemetry events, and coprocessor communications to prevent accidental exposure of credentials, API keys, and session tokens.
+
+**Fail-secure by default**: when no `masking:` block is configured, masking is enabled with a built-in sensitive-header list (`authorization`, `cookie`, `set-cookie`, `x-api-key`, etc.). Header name matching is case-insensitive. Masked values appear as `***MASKED***` while preserving header names for debugging.
+
+```yaml
+headers:
+  all:
+    request:
+      masking:
+        enabled: true  # default
+        sensitive_headers:
+          - x-custom-secret  # additional headers on top of built-in list
+    response:
+      masking:
+        enabled: true
+        sensitive_headers:
+          - x-internal-trace-id
+
+  subgraphs:
+    products:
+      request:
+        masking:
+          enabled: true
+          sensitive_headers:
+            - x-products-api-key
+```
+
+To replace the built-in list entirely (advanced):
+
+```yaml
+headers:
+  all:
+    request:
+      masking:
+        replace_defaults: true
+        sensitive_headers:
+          - x-only-this
+```
+
+### Per-Selector Override (telemetry)
+
+Telemetry header selectors accept an optional `redact` field to override masking for a single attribute:
+
+- `redact: mask` — always mask this header's value
+- `redact: allow` — always emit the raw value
+- Omitted (default) — defer to configured masking rules
+
+```yaml
+telemetry:
+  instrumentation:
+    spans:
+      router:
+        attributes:
+          my.auth.header:
+            request_header: authorization
+            redact: mask
+```
+
+> **Security:** Masking applies to header *values* only. If a coprocessor copies a sensitive header value into a request `body` or `context`, that copy is logged verbatim. Avoid placing secrets in those fields when debug logging is enabled.

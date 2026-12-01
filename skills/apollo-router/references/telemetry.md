@@ -87,6 +87,7 @@ Common metrics:
 - `apollo_router_http_requests_total` - Request count
 - `apollo_router_http_request_duration_seconds` - Latency histogram
 - `apollo_router_cache_hit_count` - Cache hit/miss
+- `http.server.active_requests` - Currently active requests (replaces deprecated `apollo.router.session.count.active`)
 
 ### Response Cache Metrics (v2.6.0+)
 
@@ -99,6 +100,21 @@ Common metrics:
 | `apollo.router.cache.redis.errors` | Redis errors by type |
 
 Full metrics reference and telemetry config: [response-caching.md](response-caching.md#observability)
+
+### Cardinality Limits
+
+OpenTelemetry metrics support up to 2000 distinct attribute combinations by default. When exceeded, additional combinations are grouped into an overflow series tagged `otel_metric_overflow="true"`. Monitor `apollo.router.telemetry.metrics.cardinality_overflow` to detect when a metric hits its limit.
+
+```yaml
+telemetry:
+  exporters:
+    metrics:
+      common:
+        cardinality_limit: 5000  # applies to every metric without a per-view override
+        views:
+          - name: http.server.request.duration
+            cardinality_limit: 20000  # per-view value wins over global
+```
 
 ### OTLP Metrics
 
@@ -199,21 +215,95 @@ telemetry:
 
 ## Sampling
 
-Control trace sampling rate:
+Control trace sampling rate globally and per-exporter:
 
 ```yaml
 telemetry:
   exporters:
     tracing:
       common:
-        sampler: 0.5  # Sample 50% of requests
+        sampler: 0.1  # 10% global sampling rate
+
+      otlp:
+        enabled: true
+        endpoint: http://collector:4317
+        sampler: 0.02  # 2% to external OTLP (must not exceed common sampler)
 
       # Or always sample
-      # sampler: always_on
+      # common:
+      #   sampler: always_on
 
       # Or never sample
-      # sampler: always_off
+      # common:
+      #   sampler: always_off
+
+  apollo:
+    sampler: 0.1  # 10% to Apollo Studio (must not exceed common sampler)
 ```
+
+Per-exporter `sampler` is available on OTLP, Zipkin, Datadog, and Apollo exporters. Each must not exceed `telemetry.exporters.tracing.common.sampler`.
+
+The per-exporter `sampler` uses the same trace-ID-based algorithm as the common sampler: `sampler: 0.02` means 2% of all requests, not 2% of the already-sampled spans. When `parent_based_sampler` is enabled (default), traces arriving with a sampled `traceparent` header are forwarded regardless of the per-exporter sampler value.
+
+## Selectors
+
+### Router service selectors
+
+| Selector | Description |
+|----------|-------------|
+| `response_errors_count` | JSONPath against response `errors` array, returns match count. Use as a counter value. |
+| `response_errors_field` | JSONPath per error object, collects results as string array. Use for log attributes. |
+| `router_overhead` | Router processing overhead in seconds (excludes subgraph wait time) |
+
+Example — count errors per request:
+
+```yaml
+telemetry:
+  instrumentation:
+    instruments:
+      router:
+        my.errors.total:
+          type: counter
+          unit: error
+          description: "Sum of GraphQL errors per request"
+          value:
+            response_errors_count: "$[*]"
+```
+
+Example — extract error codes for logging:
+
+```yaml
+telemetry:
+  instrumentation:
+    events:
+      router:
+        my.error.event:
+          level: warn
+          on: response
+          condition:
+            eq:
+              - on_graphql_error: true
+              - true
+          attributes:
+            error_messages:
+              response_errors_field: "$.message"
+            error_codes:
+              response_errors_field: "$.extensions.code"
+```
+
+### Subgraph service selectors
+
+| Selector | Description |
+|----------|-------------|
+| `response_cache` | Cache hit/miss count (`hit` or `miss`) |
+| `response_cache_status` | Cache status string (`hit`, `partial_hit`, `miss`) |
+| `response_cache_control` | Cache-Control fields (`max_age`, `scope`, `no_store`) |
+
+### Deprecated metrics
+
+| Old Name | Replacement |
+|----------|-------------|
+| `apollo.router.session.count.active` | `http.server.active_requests` |
 
 ## Custom Attributes
 

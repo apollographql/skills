@@ -99,8 +99,10 @@ Multiple context keys were renamed in v2. Only relevant if configuring coprocess
 | `apollo_operation_id` | `apollo::operation_id` |
 
 > [!TIP]
-> If using coprocessors during migration, set `context: deprecated` to preserve
-> v1 key names while transitioning.
+> During migration, set `context: deprecated` to preserve v1 key names while
+> transitioning coprocessors. For new v2 config, use `context: all` (sends
+> v2 key names). `context: true` is a supported alias for `context: deprecated`.
+> You can also use `context: { selective: [...] }` to send only specific keys.
 
 ## Key Documentation References
 
