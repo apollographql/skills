@@ -15,7 +15,7 @@ license: MIT
 compatibility: Node.js v18+, Linux/macOS/Windows
 metadata:
   author: apollographql
-  version: "1.3.0"
+  version: "1.4.0"
 allowed-tools: Bash(rover:*) Bash(npm:*) Bash(npx:*) Read Write Edit Glob Grep
 ---
 
@@ -116,6 +116,8 @@ Full reference, ranking rules, and the save-once pattern: [Schema Exploration](#
 | `rover api-key` | Create, list, delete, rename, rotate API keys | Key management |
 | `rover info` | Print Rover version, OS, and shell info | Troubleshooting |
 | `rover readme` | Fetch or publish graph variant READMEs | Graph documentation |
+| `rover plugin list` | List installed plugins with versions and locations | Plugin management |
+| `rover plugin uninstall` | Remove installed plugins by name or exact version | Plugin management |
 | `rover template` | List and use project templates | Scaffolding |
 
 ## Graph Reference Format
@@ -290,7 +292,9 @@ Detailed documentation for specific topics:
 - [Configuration](references/configuration.md) - install, auth, env vars, profiles, credential storage
 - [Project Config](references/project-config.md) - rover.yaml manifest and plugin-versions.lock
 - [Auth Grants](references/auth-grants.md) - revoke OAuth grants for users
-- [Additional Commands](references/additional-commands.md) - info, lsp, template, readme, api-key, plugin, license, graph-artifact, completion, explain, docs
+- [Plugin List](references/plugin-list.md) - list installed plugins with versions and locations
+- [Plugin Uninstall](references/plugin-uninstall.md) - remove installed plugins by name or version
+- [Additional Commands](references/additional-commands.md) - info, lsp, template, readme, api-key, plugin install, license, graph-artifact, completion, explain, docs
 
 ## Common Patterns
 

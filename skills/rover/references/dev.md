@@ -16,6 +16,7 @@ rover dev --supergraph-config supergraph.yaml --supergraph-port 4000
 - Router listens on `127.0.0.1:4000` (`--supergraph-address` + `--supergraph-port` defaults)
 - GraphQL endpoint: `http://localhost:4000`
 - Health check: `http://localhost:4000/health`
+- Loads a `.env` file from the working directory before reading environment variables (see [`.env` File Loading](#env-file-loading))
 
 ## Configuration File
 
@@ -245,6 +246,20 @@ For file-based schemas:
 For introspection:
 - Ensure server has introspection enabled
 - Check for authentication requirements
+
+## `.env` File Loading
+
+`rover dev` loads a `.env` file from the working directory before it reads any environment variable or CLI flag backed by an environment variable. This applies to variables such as `APOLLO_GRAPH_REF`, `APOLLO_KEY`, `APOLLO_ELV2_LICENSE`, `APOLLO_ROVER_DEV_ROUTER_VERSION`, and `APOLLO_LOG_LEVEL`.
+
+A variable that is already set in the real environment takes precedence over the same variable in `.env`. Other Rover commands do not read `.env`.
+
+Example `.env`:
+
+```bash
+APOLLO_GRAPH_REF=my-graph@staging
+APOLLO_KEY=service:my-graph:secret
+APOLLO_ROVER_DEV_ROUTER_VERSION=2.1.0
+```
 
 ## Environment Variables
 
