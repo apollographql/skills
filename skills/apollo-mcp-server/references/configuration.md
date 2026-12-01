@@ -147,10 +147,10 @@ Disabled by default. Streamable HTTP only.
 | `match_origins` | `[]` | Regex patterns for origins |
 | `allow_any_origin` | `false` | Allow any origin. Can't be combined with `allow_credentials`; use `origins` or `match_origins` instead |
 | `allow_credentials` | `false` | Allow credentials |
-| `allow_methods` | `["GET", "POST", "OPTIONS"]` | Allowed HTTP methods |
+| `allow_methods` | `["GET", "POST", "DELETE"]` | Allowed HTTP methods |
 | `allow_headers` | `["content-type", "mcp-protocol-version", "mcp-session-id", "traceparent", "tracestate", "baggage"]` | Allowed request headers |
 | `expose_headers` | `["mcp-session-id", "traceparent", "tracestate"]` | Exposed response headers |
-| `max_age` | `86400` | Preflight cache seconds |
+| `max_age` | `7200` | Preflight cache seconds |
 
 Setting `allow_methods`, `allow_headers`, or `expose_headers` **replaces** defaults — repeat entries you need.
 

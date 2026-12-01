@@ -63,7 +63,7 @@ Clients connecting to `/mcp` then see `usage_chart` and `lookup` alongside serve
 
 Tool names must be unique on the connection. Startup fails if two selected apps list the same tool name or if a selected tool has the name of an enabled built-in tool. A selected tool that shares a name with a server-wide operation replaces that operation.
 
-Startup also fails if a listed app or tool doesn't exist. The server restarts when its config file changes, so a mistake in a reloaded config stops the server.
+Startup also fails if a listed app or tool doesn't exist. The server watches the config file and validates changes before applying them. If the new config fails validation, the server keeps running with the previous config.
 
 ## Connecting to an app
 
