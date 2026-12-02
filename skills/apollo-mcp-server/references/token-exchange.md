@@ -24,6 +24,7 @@ The client's token is only available with the `streamable_http` transport. Confi
 | `TOKEN_EXCHANGE_CLIENT_ID` | Client ID for the token endpoint |
 | `TOKEN_EXCHANGE_CLIENT_SECRET` | Client secret for the token endpoint |
 | `TOKEN_EXCHANGE_AUDIENCE` | Audience for the new token (your API's identifier) |
+| `TOKEN_EXCHANGE_BASIC_CREDENTIALS` | Only for HTTP Basic client authentication: Base64 of `client_id:client_secret`, each part form-encoded first. Replaces the client ID and secret in the body |
 
 ## Example Script
 
@@ -122,7 +123,19 @@ fn on_execute_graphql_operation(ctx) {
 ## Adapting the Script
 
 - **Form encoding**: RFC 8693 requires `application/x-www-form-urlencoded`. The script encodes each value with `form_escape`. Do not build the body by joining raw strings — a token or secret containing `+`, `&`, `=`, or `%` would be sent with a different meaning.
-- **HTTP Basic auth**: If your authorization server requires HTTP Basic client authentication, remove `client_id` and `client_secret` from the body and send an `Authorization` header instead. Base64-encode `client_id:client_secret` (each part form-encoded first) outside the server and store it in `TOKEN_EXCHANGE_BASIC_CREDENTIALS`.
+- **HTTP Basic auth**: If your authorization server requires HTTP Basic client authentication, remove `client_id` and `client_secret` from the body and send an `Authorization` header instead. Rhai has no Base64 function, so Base64-encode `client_id:client_secret` (each part form-encoded first) outside the server and store it in `TOKEN_EXCHANGE_BASIC_CREDENTIALS`:
+
+  ```rhai
+  let basic_credentials = Env::get("TOKEN_EXCHANGE_BASIC_CREDENTIALS");
+
+  // In the hook, in the options passed to `Http::post`:
+  headers: #{
+      "authorization": "Basic " + basic_credentials,
+      "content-type": "application/x-www-form-urlencoded",
+      "accept": "application/json"
+  },
+  ```
+
 - **Request parameters**: Authorization servers differ in which optional parameters they accept (`audience`, `resource`, `scope`, `requested_token_type`). Add or remove entries in the map passed to `form_encode` to match yours.
 
 ## Security
@@ -134,6 +147,7 @@ fn on_execute_graphql_operation(ctx) {
 - **One exchange per tool call**: The hook runs once per tool call. A script cannot cache the exchanged token between requests — writes to top-level variables are discarded when the hook returns.
 - **Concurrent hooks run in parallel**: A slow token endpoint delays only the tool call waiting on it. Set `timeout` to bound that delay.
 - **Saved headers take precedence**: An operation saved with its own `Authorization` header (e.g., from a GraphOS operation collection) sends that value instead of the exchanged token. Remove `Authorization` from operations that should use the exchanged token.
+- **Expression complexity**: Building the request body in one long expression can fail with `Expression exceeds maximum complexity`. Keep the body built across multiple statements and the inner loop in `percent_encode_char`.
 
 ## Ground Rules
 

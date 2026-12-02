@@ -36,18 +36,7 @@ The base request path sends GraphQL as a structured JSON HTTP request. It does n
 
 ## OAuth Token Passthrough
 
-> **Security: confused deputy risk.** Apollo MCP Server passes validated OAuth tokens to upstream GraphQL APIs by default. This can lead to audience confusion and confused deputy vulnerabilities.
-
-Disable automatic passthrough when your GraphQL API does not need the caller's token:
-
-```yaml
-transport:
-  type: streamable_http
-  auth:
-    disable_auth_token_passthrough: true
-```
-
-When disabled, the server still validates tokens for MCP client authentication but does not forward them downstream.
+Apollo MCP Server passes validated OAuth tokens to upstream GraphQL APIs by default. See [best practices](best-practices.md#security-oauth-token-passthrough) for how to disable passthrough and audit it together with `forward_headers`.
 
 ### Security Implications
 
@@ -61,8 +50,6 @@ When disabled, the server still validates tokens for MCP client authentication b
 - Disable automatic passthrough and remove `authorization` from `forward_headers` when your GraphQL API does not require the caller's token
 - Verify that upstream APIs validate token audiences
 - Redact authorization headers from logs and traces
-- If `forward_headers` contains `authorization`, the server still copies the incoming header even when passthrough is disabled
-- When passthrough is enabled, the validated token replaces a forwarded `authorization` header
 
 ## Ground Rules
 
