@@ -14,7 +14,7 @@ license: MIT
 compatibility: Works with Claude Code, Claude Desktop, Cursor.
 metadata:
   author: apollographql
-  version: "1.4.0"
+  version: "1.5.0"
 allowed-tools: Bash(rover:*) Bash(npx:*) Read Write Edit Glob Grep
 ---
 
@@ -173,6 +173,9 @@ operations:
 - [Deployment](references/deploy.md) - Docker, Kubernetes, Apollo Runtime Container, scaling
 - [Error Handling](references/error-handling.md) - Protocol errors, tool errors, GraphQL error mapping
 - [Best Practices](references/best-practices.md) - Security guidance, mutation gating, tool poisoning, token passthrough
+- [Custom Scalars](references/custom-scalars.md) - Mapping custom GraphQL scalars to JSON Schema types
+- [Token Exchange](references/token-exchange.md) - Rhai-based OAuth 2.0 token exchange for upstream APIs
+- [Limitations](references/limitations.md) - Known limitations, security boundaries, token passthrough
 - [Telemetry](references/telemetry.md) - OpenTelemetry metrics, traces, and dashboards
 - [Troubleshooting](references/troubleshooting.md) - Common issues and solutions
 
