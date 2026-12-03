@@ -217,6 +217,12 @@ coprocessor:
 
 Control which context entries are sent to the coprocessor:
 
+- `false` (default) — do not send context
+- `all` — send all context with v2 key names (recommended)
+- `selective` — send only listed keys (must use v2 key names)
+- `deprecated` — send all context with v1 key names. Logs a deprecation warning at startup; use it only while migrating a coprocessor from Router v1
+- `true` — Router v1 form, an alias for `deprecated` with the same warning
+
 ```yaml
 coprocessor:
   url: http://127.0.0.1:3000
@@ -362,40 +368,3 @@ cargo build --release
 ```
 
 Native plugins require Rust knowledge and a custom build pipeline.
-
-## Coprocessor Context Configuration
-
-Control which context data is sent to your coprocessor:
-
-```yaml
-coprocessor:
-  url: http://localhost:8080
-  supergraph:
-    request:
-      context: all          # send all context with v2 key names
-    response:
-      context: all
-  subgraph:
-    all:
-      request:
-        context: deprecated  # send with v1 key names (migration)
-  connector:
-    all:
-      request:
-        context: all
-```
-
-Context options:
-- `false` (default) — do not send context
-- `all` — send all context with v2 key names (recommended)
-- `deprecated` — send all context with v1 key names (for migration from v1)
-- `selective` — send only listed keys (must use v2 key names)
-
-```yaml
-context:
-  selective:
-    - apollo::supergraph::operation_name
-    - apollo::demand_control::actual_cost
-```
-
-> `context: true` from Router v1 is still accepted and is an alias for `context: deprecated`. Prefer `context: all` for new deployments.

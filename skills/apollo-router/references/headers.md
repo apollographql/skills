@@ -292,10 +292,15 @@ The router automatically masks sensitive header values in logs, telemetry events
 
 **Fail-secure by default**: when no `masking:` block is configured, masking is enabled with a built-in sensitive-header list (`authorization`, `cookie`, `set-cookie`, `x-api-key`, etc.). Header name matching is case-insensitive. Masked values appear as `***MASKED***` while preserving header names for debugging.
 
+On v2.16.0+, `request` is a mapping with two keys: `operations` (the list of `propagate`/`insert`/`remove` rules) and `masking`. The bare list form used in the other examples in this file (`request:` followed directly by `- propagate: ...`) is still accepted: the router wraps it under `operations` automatically and logs a startup warning asking you to update the file. A bare list can't hold `masking`, so move the rules under `operations` when you add it. `response` accepts `masking` only.
+
 ```yaml
 headers:
   all:
     request:
+      operations:
+        - propagate:
+            named: Authorization
       masking:
         enabled: true  # default
         sensitive_headers:
@@ -309,6 +314,10 @@ headers:
   subgraphs:
     products:
       request:
+        operations:
+          - insert:
+              name: X-Subgraph
+              value: products
         masking:
           enabled: true
           sensitive_headers:
@@ -326,6 +335,8 @@ headers:
         sensitive_headers:
           - x-only-this
 ```
+
+Connectors have no `masking` block. They inherit the masking rules of their parent subgraph.
 
 ### Per-Selector Override (telemetry)
 

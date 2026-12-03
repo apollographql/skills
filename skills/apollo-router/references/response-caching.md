@@ -537,7 +537,6 @@ response_cache:
 | `pool_size` | 5 | Number of Redis connections |
 | `namespace` | (none) | Prefix for all Redis keys |
 | `required_to_start` | false | Block router startup if Redis is unreachable |
-| `private_queries_buffer_size` | 2048 | Max entries in the private-query LRU (top-level `response_cache` option, not per-subgraph) |
 
 ### TLS and authentication
 

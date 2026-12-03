@@ -389,8 +389,8 @@ Subcommands:
 - NOTE that the Jaeger native tracing exporter was removed in v2 — use OTLP to send traces to Jaeger
 - NOTE that the Zipkin native exporter is deprecated — recommend OTLP as replacement
 - USE `limits.router.*` (for example `limits.router.max_depth`) on Router v2.15.0+, and the flat `limits.*` shape on v1 and v2.0–v2.14, which reject `limits.router`
-- ALWAYS enable `health_check` in production and configure `readiness` with appropriate thresholds for Kubernetes liveness/readiness probes
-- NOTE that header masking (v2.16.0+) is fail-secure by default — all headers are masked in logs and telemetry unless explicitly allowed; use `sensitive_headers.replace_defaults: true` only when you have enumerated every header that must be masked
+- ALWAYS enable `health_check` in production; tune `health_check.readiness` only when its load-shedding defaults don't fit your Kubernetes readiness probe
+- NOTE that header masking (v2.16.0+) is on by default for a built-in list of sensitive headers (`authorization`, `cookie`, `set-cookie`, `x-api-key`, and similar) — other headers are not masked unless you add them to `masking.sensitive_headers`; use `masking.replace_defaults: true` only when you have enumerated every header that must be masked
 - NOTE that subscription deduplication is enabled by default — identical subscriptions share a single subgraph WebSocket; use `ignore_auth_context: true` only for non-personalized data
-- NOTE that when `issuers` is configured for JWT, tokens without an `iss` claim are rejected (v2.16.1+); advise users to add `iss` on the IdP side or remove `issuers` to skip issuer validation
-- USE `context: all` for new coprocessor deployments (sends v2 context keys); `context: deprecated` preserves v1 key names during migration
+- NOTE that when `issuers` is configured for JWT, tokens without an `iss` claim are rejected (v2.16.1+); advise users to add `iss` on the IdP side; NEVER suggest removing `issuers` as an equal option, because the router then accepts any validly signed token whatever its issuer
+- USE `context: all` (or a `selective` list) for coprocessors; `context: deprecated` and its alias `context: true` send v1 key names, log a startup deprecation warning, and are only a temporary step while migrating from v1

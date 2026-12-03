@@ -52,11 +52,10 @@ If you have early v2 preview config:
 
 - Rename `preview_connectors` -> `connectors`
 - Move source mapping from `subgraphs.<name>.sources.<source>` to `sources.<subgraph>.<source>`
-- Rename `connectors.subgraphs` -> `connectors.sources` (the `subgraphs` key is deprecated)
 
 ## Connect Protocol Versions
 
-Connect v0.4 is GA — the `preview_connect_v0_4` configuration key is a deprecated no-op and can be safely removed.
+Connect v0.4 is GA — the `preview_connect_v0_4` configuration key is a deprecated no-op and can be safely removed. Connect v0.5 is in preview: set `connectors.preview_connect_v0_5: true` to use it.
 
 ## Parameter Checklist
 

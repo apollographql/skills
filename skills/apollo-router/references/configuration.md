@@ -216,7 +216,7 @@ authorization:
 
 `on_error` controls behavior on JWT validation failure: `Error` returns details, `RedactedError` returns a generic message (recommended for public APIs), `Continue` proceeds with no claims.
 
-When `issuers` is configured, the router rejects JWTs that lack an `iss` claim entirely (v2.16.1+). If your identity provider omits `iss` from some tokens, either add an `iss` claim on the IdP side or remove the `issuers` configuration to skip issuer validation.
+When `issuers` is configured, the router rejects JWTs that lack an `iss` claim entirely (v2.16.1+). If your identity provider omits `iss` from some tokens, add an `iss` claim on the IdP side. Removing `issuers` also stops the rejections, but it turns off issuer checking for every token: the router then accepts any token signed by a trusted JWKS key, whatever its issuer.
 
 ## Authorization Directives (field-level)
 
@@ -260,7 +260,7 @@ type User {
 ## Response Caching (v2.6.0+)
 
 > Response caching uses the `response_cache` top-level key (not `supergraph.cache`).
-> `apollo.preview_entity_cache` is deprecated — use `response_cache` instead.
+> `preview_entity_cache` is deprecated — use `response_cache` instead.
 > See [response-caching.md](response-caching.md) for full setup, schema directives, invalidation, and observability.
 
 ```yaml
@@ -437,7 +437,7 @@ subscription:
 
 Reconnection re-establishes the subgraph WebSocket connection without interrupting the client. Events emitted during the reconnect window are lost. Only applies to passthrough mode.
 
-Subscription deduplication is enabled by default — identical subscriptions share a single subgraph WebSocket. Set `ignore_auth_context: true` only when subscription data is non-personalized (e.g., price feeds). When using JWT auth, decoded claims are part of the dedup key even if the `Authorization` header is not forwarded — add it to `ignored_headers` and set `ignore_auth_context: true` for full auth decoupling.
+Subscription deduplication is enabled by default — identical subscriptions share a single subgraph WebSocket. Set `ignore_auth_context: true` only when subscription data is non-personalized (e.g., price feeds). When using JWT auth, decoded claims are part of the dedup key even if the `Authorization` header is not forwarded, so `ignore_auth_context: true` is what removes them. If you also forward `Authorization` to the subgraph, add `authorization` to `ignored_headers` too, or the raw token still separates subscriptions.
 
 ## Development vs Production
 
