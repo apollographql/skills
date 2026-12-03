@@ -47,7 +47,7 @@ Unknown keys under `settings:` are ignored with a warning. An unknown plugin nam
 
 ## plugin-versions.lock
 
-The lockfile records the version each plugin was requested at and the exact release it resolved to. Only `rover plugin install` writes it. Commit it to version control for reproducible builds, and don't edit it by hand.
+The lockfile records the version each plugin was requested at and the exact release it resolved to. Only `rover plugin install` and `rover plugin uninstall` write it. Commit it to version control for reproducible builds, and don't edit it by hand.
 
 ```toml
 # .rover/plugin-versions.lock

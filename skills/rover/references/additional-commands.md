@@ -117,13 +117,16 @@ Deletes an API key or client-credential pair. This action cannot be undone.
 
 ## rover plugin
 
-Manage officially supported plugins that Rover downloads and runs: `router`, `supergraph`, and `apollo-mcp-server`.
+Manage officially supported plugins that Rover downloads and runs: `router`, `supergraph`, and `apollo-mcp-server`. See also [Plugin List](plugin-list.md) and [Plugin Uninstall](plugin-uninstall.md).
 
 ### plugin install
 
 ```bash
 # Install a specific version
 rover plugin install router@=1.57.1
+
+# Install several plugins at once
+rover plugin install supergraph@=2.9.3 router@2
 
 # Install globally (shared by all projects)
 rover plugin install router@=1.57.1 --global
@@ -145,6 +148,8 @@ rover plugin install router@=1.57.1 --elv2-license accept
 ```
 
 Inside a project (a `.rover/` directory found by searching up from the working directory), plugins install into `.rover/bin/`; otherwise they install globally into `~/.rover/bin/`. Use `--global` to install globally from inside a project, and `--manifest-path .rover/rover.yaml` to create a project. Use `--no-download` to require a previously installed version. Commands like `rover dev` and `rover supergraph compose` install plugins automatically when needed. Use `rover plugin install` to pre-install in CI or air-gapped environments. See [Project Configuration](project-config.md) for `rover.yaml` and the lockfile.
+
+**Multiple plugins:** name any number of plugins in one command. Each is attempted regardless of whether others fail. A plugin that is already installed reports that it is. Naming the same plugin twice is refused before anything installs. When any plugin fails, the command exits non-zero; re-running installs only what failed, since each success is recorded in the lockfile as it installs.
 
 **Version formats:**
 
