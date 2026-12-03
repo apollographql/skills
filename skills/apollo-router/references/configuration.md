@@ -166,6 +166,8 @@ traffic_shaping:
       timeout: 120s
 ```
 
+`traffic_shaping.deduplicate_variables` is deprecated and ignored — variable deduplication is always enabled.
+
 ## Authentication (JWT)
 
 > **v1 vs v2**: The `issuer` field was renamed to `issuers` (plural array) in v2. `issuer` is v1-only.
@@ -200,6 +202,7 @@ authentication:
       header_value_prefix: Bearer              # default
       ignore_other_prefixes: false             # set true to allow other auth schemes
       on_error: Error                          # Error | RedactedError | Continue
+      # When `issuers` is configured, tokens without an `iss` claim are rejected.
       sources:                                 # alternative token locations
         - type: header
           name: X-Authorization
@@ -212,6 +215,8 @@ authorization:
 ```
 
 `on_error` controls behavior on JWT validation failure: `Error` returns details, `RedactedError` returns a generic message (recommended for public APIs), `Continue` proceeds with no claims.
+
+When `issuers` is configured, the router rejects JWTs that lack an `iss` claim entirely (v2.16.1+). If your identity provider omits `iss` from some tokens, add an `iss` claim on the IdP side. Removing `issuers` also stops the rejections, but it turns off issuer checking for every token: the router then accepts any token signed by a trusted JWKS key, whatever its issuer.
 
 ## Authorization Directives (field-level)
 
@@ -255,6 +260,7 @@ type User {
 ## Response Caching (v2.6.0+)
 
 > Response caching uses the `response_cache` top-level key (not `supergraph.cache`).
+> `preview_entity_cache` is deprecated — use `response_cache` instead.
 > See [response-caching.md](response-caching.md) for full setup, schema directives, invalidation, and observability.
 
 ```yaml
@@ -335,6 +341,8 @@ persisted_queries:
   hot_reload: true   # optional: reload the manifest file on change (local_manifests only)
 ```
 
+The key `experimental_local_manifests` is deprecated — use `local_manifests`.
+
 You can opt individual requests out of enforcement from a Rhai script or coprocessor by setting the `apollo_persisted_queries::safelist::skip_enforcement` context key to `true`.
 
 ## Limits and Security
@@ -402,6 +410,15 @@ include_subgraph_errors:
 subscription:
   enabled: true
   max_lifetime: null             # optional max subscription duration (e.g. 1h)
+  deduplication:                 # v2.15.0+
+    all:
+      enabled: true              # default: true
+      ignore_auth_context: false # set true to deduplicate across users (non-personalized data only)
+      ignored_headers:
+        - user-agent             # headers excluded from dedup comparison
+    subgraphs:
+      article:
+        enabled: false           # disable dedup for specific subgraph
   mode:
     passthrough:
       all:
@@ -419,6 +436,8 @@ subscription:
 ```
 
 Reconnection re-establishes the subgraph WebSocket connection without interrupting the client. Events emitted during the reconnect window are lost. Only applies to passthrough mode.
+
+Subscription deduplication is enabled by default — identical subscriptions share a single subgraph WebSocket. Set `ignore_auth_context: true` only when subscription data is non-personalized (e.g., price feeds). When using JWT auth, decoded claims are part of the dedup key even if the `Authorization` header is not forwarded, so `ignore_auth_context: true` is what removes them. If you also forward `Authorization` to the subgraph, add `authorization` to `ignored_headers` too, or the raw token still separates subscriptions.
 
 ## Development vs Production
 
@@ -461,6 +480,11 @@ health_check:
   enabled: true
   listen: 0.0.0.0:8088
   path: /health
+  readiness:
+    allowed: 100       # max load-shedding rejections per sampling interval
+    interval:
+      sampling: 5s     # readiness sampling interval
+      unready: 10s     # how long to stay unready after threshold exceeded
 
 include_subgraph_errors:
   all: false

@@ -159,6 +159,9 @@ telemetry:
 | `Router.APOLLO_COST_ACTUAL_KEY` | Actual cost |
 | `Router.APOLLO_COST_STRATEGY_KEY` | Strategy name |
 | `Router.APOLLO_COST_RESULT_KEY` | Cost result |
+| `Router.APOLLO_COST_BY_SUBGRAPH_ESTIMATED_KEY` | Estimated cost per subgraph (map) |
+| `Router.APOLLO_COST_BY_SUBGRAPH_ACTUAL_KEY` | Actual cost per subgraph (map) |
+| `Router.APOLLO_COST_BY_SUBGRAPH_RESULT_KEY` | Cost result per subgraph (map) |
 
 ## Rollout Strategy
 
