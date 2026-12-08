@@ -99,7 +99,12 @@ introspection:
     enabled: true
   execute:
     enabled: true
+    split: false
 ```
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `execute.split` | `bool` | `false` | Expose `execute_query` and `execute_mutation` in place of `execute` |
 
 ## Overrides
 

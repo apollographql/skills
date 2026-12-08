@@ -4,7 +4,7 @@ description: >
   Guide for using Apollo MCP Server to connect AI agents with GraphQL APIs.
   Use this skill when: (1) setting up or configuring Apollo MCP Server,
   (2) defining MCP tools from GraphQL operations, (3) using introspection
-  tools (introspect, search, validate, execute, explorer), (4) configuring
+  tools (introspect, search, validate, execute, execute_query, execute_mutation, explorer), (4) configuring
   authentication, CORS, health checks, or telemetry, (5) writing Rhai
   scripts for request lifecycle hooks, (6) defining MCP prompts,
   (7) troubleshooting MCP server connectivity or tool execution issues,
@@ -14,7 +14,7 @@ license: MIT
 compatibility: Works with Claude Code, Claude Desktop, Cursor.
 metadata:
   author: apollographql
-  version: "1.5.0"
+  version: "1.6.0"
 allowed-tools: Bash(rover:*) Bash(npx:*) Read Write Edit Glob Grep
 ---
 
@@ -117,7 +117,11 @@ claude mcp add graphql-api -- npx mcp-remote http://127.0.0.1:8000/mcp
 | `search` | Find types in schema | Looking for specific types or fields |
 | `validate` | Check operation validity | Before executing operations |
 | `execute` | Run ad-hoc GraphQL operations | Testing or one-off queries |
+| `execute_query` | Run ad-hoc queries only (read-only) | When `execute.split` is enabled |
+| `execute_mutation` | Run ad-hoc mutations only (destructive) | When `execute.split` is enabled and `mutation_mode` is `all` |
 | `explorer` | Open operation in Apollo Explorer | Generate Explorer URLs (requires GraphOS graph ref) |
+
+Set `introspection.execute.split: true` to expose `execute_query` and `execute_mutation` in place of `execute`. This lets MCP clients distinguish reads from writes.
 
 ## Defining Custom Tools
 
