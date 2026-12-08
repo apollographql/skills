@@ -15,14 +15,18 @@ Explore schema types in detail with configurable depth.
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `type` | String | required | Type name to introspect |
-| `depth` | Int | 1 | Recursion depth for related types |
+| `depth` | Int | 1 | Recursion depth for related types (max 100; 0 = max) |
 | `minify` | Boolean | false | Use compact notation |
 
 **Depth behavior:**
 
+- `depth: 0` — Maximum depth (100)
 - `depth: 1` — Only the requested type
 - `depth: 2` — Requested type + directly referenced types
 - `depth: 3` — Two levels of related types
+- `depth: 100` — Maximum allowed depth
+
+The tool returns an error when `depth` exceeds 100.
 
 **Example output (normal):**
 
@@ -53,6 +57,8 @@ Find types in the schema matching a query.
 | `leafDepth` | Int | 1 | Depth for leaf type expansion |
 | `minify` | Boolean | false | Use compact notation |
 
+When no types match the search terms, the tool returns a text message naming the terms that found nothing. Calling `search` with an empty `terms` list returns a tool error.
+
 **Config options:**
 
 | Option | Default | Description |
@@ -70,6 +76,8 @@ Check if a GraphQL operation is valid against the schema. Validates syntax, sche
 |-----------|------|-------------|
 | `operation` | String | GraphQL operation to validate |
 
+The tool rejects operations larger than 100,000 tokens. When an operation has errors, the tool lists at most 10 errors (each at most 200 characters), followed by a count of remaining errors.
+
 ### execute
 
 Run ad-hoc GraphQL operations against the endpoint. Parses the operation, applies mutation mode restrictions, and forwards to the GraphQL endpoint.
@@ -80,6 +88,8 @@ Run ad-hoc GraphQL operations against the endpoint. Parses the operation, applie
 |-----------|------|---------|-------------|
 | `operation` | String | required | GraphQL operation |
 | `variables` | Object | `{}` | Operation variables |
+
+The tool rejects operations larger than 100,000 tokens. When an operation has errors, the tool lists at most 10 errors (each at most 200 characters), followed by a count of remaining errors.
 
 **Mutation mode behavior:**
 
@@ -92,6 +102,28 @@ Run ad-hoc GraphQL operations against the endpoint. Parses the operation, applie
 Both `explicit` and `none` reject ad-hoc mutations through `execute`. The difference is that `explicit` exposes predefined mutation tools from operation sources, while `none` skips them.
 
 > **Security:** `execute` accepts the GraphQL document from each tool call. It checks syntax, rejects subscriptions, and applies `mutation_mode`, but does not validate fields or types against the schema. The upstream GraphQL endpoint performs validation during execution.
+
+### Separate tools for reads and writes
+
+`execute` runs both queries and mutations, so an MCP client can't tell a read from a write by the tool alone. Set `introspection.execute.split` to expose two tools in place of `execute`:
+
+- `execute_query` — Runs queries only. Annotated as read-only.
+- `execute_mutation` — Runs mutations only. Annotated as destructive. Listed only when `mutation_mode` is `all`.
+
+```yaml
+introspection:
+  execute:
+    enabled: true
+    split: true
+overrides:
+  mutation_mode: all
+```
+
+To require different scopes for reads and writes, list `execute_query` and `execute_mutation` under `overrides.required_scopes`. A split tool without its own entry requires the scopes of the `execute` entry, if there is one.
+
+Rhai hooks receive the split tool's name in `ctx.tool_name`, so update any hook that checks for `execute`.
+
+If you use MCP Apps, upgrade `@apollo/client-ai-apps` before you set `split`. Older versions run operations from the app UI through `execute`, which the server no longer exposes when split is enabled.
 
 ### explorer
 
@@ -162,7 +194,7 @@ Auto-detected defaults:
 - **Queries**: `read_only_hint: true`, `destructive_hint: false`, `idempotent_hint: true`, `open_world_hint: true`
 - **Mutations**: `read_only_hint: false`, `destructive_hint: true`, `open_world_hint: true`
 
-Customize via `overrides.annotations` in config.
+Customize via `overrides.annotations` in config. Built-in tools carry their own annotations (including a human-readable `title`) that are not configurable — an `annotations` entry named after a built-in tool is ignored.
 
 ### Output Schema
 

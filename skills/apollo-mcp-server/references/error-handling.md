@@ -98,11 +98,18 @@ When structured content is not enabled or the client negotiates an older MCP pro
 
 When an operation uses `@private` fields, Apollo MCP Server filters those fields out of `structuredContent`. The full GraphQL response is preserved in the response metadata.
 
+## Operation error limits
+
+The `execute` and `validate` tools cap the number and size of errors they return for an invalid operation. At most 10 errors are listed, each on one line with its line and column and at most 200 characters of its message, followed by a count of remaining errors. The errors do not include labels, notes, or an excerpt of the operation.
+
+The `execute` and `validate` tools reject operations larger than 100,000 tokens.
+
 ## Other tool errors
 
 Some failures occur before the GraphQL request is sent. The server returns these as tool execution errors (`isError: true`) with a plain text message in `content`:
 
 - Tool input does not match the operation's input schema
+- Operation exceeds the 100,000 token limit
 - Network or DNS failure reaching the GraphQL endpoint
 - GraphQL endpoint returned a body that is not valid JSON
 

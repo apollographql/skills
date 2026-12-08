@@ -32,6 +32,10 @@ Apollo MCP Server parses predefined and ad-hoc GraphQL documents and enforces op
 
 The upstream GraphQL endpoint validates documents when it receives them. The optional `validate` tool validates against the configured schema without executing, but clients are not required to call `validate` before `execute`.
 
+The `execute` and `validate` tools reject operations larger than 100,000 tokens (whitespace, commas, and comments each count as a token). Operations loaded from the server's own configuration are not subject to this limit.
+
+The server rejects an operation at load time if it nests fields and fragments more than 200 levels deep, follows fragments more than 10,000 times, or contains fragments that form a cycle.
+
 The base request path sends GraphQL as a structured JSON HTTP request. It does not invoke an operating-system shell or child process from MCP tool input. Rhai scripts run before outgoing requests and can change the endpoint, headers, and make outbound HTTP requests. Treat the script directory as trusted code.
 
 ## OAuth Token Passthrough
