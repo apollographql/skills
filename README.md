@@ -18,7 +18,7 @@ npx skills add apollographql/skills
 The CLI guides you through an interactive installation:
 
 1. **Select skills** - Choose which skills to install
-2. **Select agents** - Pick target agents (Claude Code, Codex, Cursor, Gemini CLI, Goose, OpenCode)
+2. **Select agents** - Pick target agents (Claude Code, Codex, Grok Build (Cursor), Gemini CLI, Goose, OpenCode)
 3. **Installation scope** - Project (committed with your code) or Global
 4. **Installation method** - Symlink (recommended) or Copy
 
@@ -84,7 +84,7 @@ gh skill install apollographql/skills --pin v1.0.0 --agent claude-code
 gh skill preview apollographql/skills
 ```
 
-`--agent` supports many hosts beyond Claude Code (Cursor, Codex, Gemini CLI, GitHub Copilot, and more); run `gh skill install --help` for the full list.
+`--agent` supports many hosts beyond Claude Code (Grok Build (Cursor), Codex, Gemini CLI, GitHub Copilot, and more); run `gh skill install --help` for the full list.
 
 ## Releases
 
@@ -103,7 +103,7 @@ If you need stability, pin via `gh skill install … --pin vX.Y.Z`. Pinned skill
 
 ### graphos-factory
 
-Build and iterate on an Apollo Connectors subgraph for a GraphOS supergraph from a REST API, with or without an OpenAPI or Swagger spec. It works with any agent that can run shell commands (Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI and others), and replaces the `apollo-connectors` skill. It is developed in [apollographql/graphos-factory](https://github.com/apollographql/graphos-factory); `skills/graphos-factory/` here is a read-only copy of its latest release, updated by that repository's release workflow.
+Build and iterate on an Apollo Connectors subgraph for a GraphOS supergraph from a REST API, with or without an OpenAPI or Swagger spec. It works with any agent that can run shell commands (Claude Code, Codex, Grok Build (Cursor), GitHub Copilot, Gemini CLI and others), and replaces the `apollo-connectors` skill. It is developed in [apollographql/graphos-factory](https://github.com/apollographql/graphos-factory); `skills/graphos-factory/` here is a read-only copy of its latest release, updated by that repository's release workflow.
 
 **Install:**
 
@@ -686,7 +686,7 @@ You can also explicitly invoke a skill depending on your tool:
 | -------------- | --------- | ------------------------------------------------------- |
 | Claude Code    | Yes       | Slash command (e.g., `/graphql-schema` or `/apollo-skills:graphql-schema` via plugin) |
 | GitHub Copilot | Yes       | `/agent` for custom agents, `@github` for GitHub skills |
-| Cursor         | Yes       | Rules matched by file patterns (no direct invocation)   |
+| Grok Build (Cursor) | Yes       | Rules matched by file patterns (no direct invocation)   |
 | Windsurf       | Yes       | Slash command for workflows (e.g., `/workflow-name`)    |
 
 ## Skill Structure
