@@ -126,6 +126,56 @@ Throwing a non-map value logs the value server-side but returns a generic intern
 | `JSON::parse(input)` | Parse JSON string into Rhai value |
 | `JSON::stringify(value)` | Convert Rhai value to JSON string |
 
+### Base64
+
+| Function | Description |
+|----------|-------------|
+| `Base64::encode(input)` | Base64 encode using `STANDARD` alphabet |
+| `Base64::encode(input, alphabet)` | Base64 encode using the given alphabet |
+| `Base64::decode(input)` | Base64 decode using `STANDARD` alphabet. Throws on invalid Base64 or non-UTF-8 |
+| `Base64::decode(input, alphabet)` | Base64 decode using the given alphabet. Throws on invalid Base64 or non-UTF-8 |
+
+Alphabet constants (per RFC 4648):
+
+| Constant | Description |
+|----------|-------------|
+| `Base64::STANDARD` | `+` and `/` with `=` padding (default) |
+| `Base64::STANDARD_NO_PAD` | `+` and `/` without padding |
+| `Base64::URL_SAFE` | `-` and `_` with `=` padding |
+| `Base64::URL_SAFE_NO_PAD` | `-` and `_` without padding (used in JWTs) |
+
+Decoding requires the input to match the alphabet exactly, including padding.
+
+```rhai
+fn on_execute_graphql_operation(ctx) {
+    let auth = ctx.incoming_request.headers["authorization"];
+
+    if auth.sub_string(0, 6).to_lower() == "basic " {
+        try {
+            let credentials = Base64::decode(auth.sub_string(6));
+            let username = credentials.split(":")[0];
+            log_info(`request from ${username}`);
+        } catch (err) {
+            log_warn(`malformed basic credentials: ${err}`);
+        }
+    }
+}
+```
+
+### Logging
+
+Write messages to the server's log at a chosen level.
+
+| Function | Description |
+|----------|-------------|
+| `log_error(message)` | Log at `error` level |
+| `log_warn(message)` | Log at `warn` level |
+| `log_info(message)` | Log at `info` level |
+| `log_debug(message)` | Log at `debug` level |
+| `log_trace(message)` | Log at `trace` level |
+
+A message can be any value. The server writes a message only when its level is at or above `logging.level`, so `log_debug` and `log_trace` messages don't appear at the default `info` level. Rhai's built-in `print` statement logs at the `info` level.
+
 ### Sha256
 
 | Function | Description |

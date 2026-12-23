@@ -14,7 +14,7 @@ license: MIT
 compatibility: Works with Claude Code, Claude Desktop, Grok Build (Cursor).
 metadata:
   author: apollographql
-  version: "1.5.1"
+  version: "1.6.0"
 allowed-tools: Bash(rover:*) Bash(npx:*) Read Write Edit Glob Grep
 ---
 
@@ -117,6 +117,8 @@ claude mcp add graphql-api -- npx mcp-remote http://127.0.0.1:8000/mcp
 | `search` | Find types in schema | Looking for specific types or fields |
 | `validate` | Check operation validity | Before executing operations |
 | `execute` | Run ad-hoc GraphQL operations | Testing or one-off queries |
+| `execute_query` | Run ad-hoc queries only (read-only) | When `execute.split: true` |
+| `execute_mutation` | Run ad-hoc mutations only (destructive) | When `execute.split: true` and `mutation_mode: all` |
 | `explorer` | Open operation in Apollo Explorer | Generate Explorer URLs (requires GraphOS graph ref) |
 
 ## Defining Custom Tools

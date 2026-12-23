@@ -20,9 +20,11 @@ Explore schema types in detail with configurable depth.
 
 **Depth behavior:**
 
+- `depth: 0` — Maximum depth (same as 100)
 - `depth: 1` — Only the requested type
 - `depth: 2` — Requested type + directly referenced types
 - `depth: 3` — Two levels of related types
+- Maximum allowed depth is 100. The tool returns an error for values above 100
 
 **Example output (normal):**
 
@@ -59,6 +61,8 @@ Find types in the schema matching a query.
 |--------|---------|-------------|
 | `index_memory_bytes` | `50000000` | Memory budget for the search index |
 | `leaf_depth` | `1` | Default leaf type expansion depth |
+| `max_results` | `5` | Maximum number of paths to matching types in each result |
+| `max_paths_per_type` | `3` | Maximum number of paths to each matching type in a result |
 
 ### validate
 
@@ -91,7 +95,29 @@ Run ad-hoc GraphQL operations against the endpoint. Parses the operation, applie
 
 Both `explicit` and `none` reject ad-hoc mutations through `execute`. The difference is that `explicit` exposes predefined mutation tools from operation sources, while `none` skips them.
 
+Operations sent to `execute` and `validate` are limited to 100,000 tokens (whitespace, commas, and comments count as tokens). Operations loaded from configuration are not limited.
+
 > **Security:** `execute` accepts the GraphQL document from each tool call. It checks syntax, rejects subscriptions, and applies `mutation_mode`, but does not validate fields or types against the schema. The upstream GraphQL endpoint performs validation during execution.
+
+### Separate Tools for Reads and Writes
+
+Set `introspection.execute.split: true` to expose two tools in place of `execute`:
+
+- `execute_query` — runs queries only, annotated as read-only
+- `execute_mutation` — runs mutations only, annotated as destructive. Listed only when `mutation_mode` is `all`
+
+```yaml
+introspection:
+  execute:
+    enabled: true
+    split: true
+overrides:
+  mutation_mode: all
+```
+
+Use `overrides.required_scopes` to gate each tool separately. A split tool without its own entry inherits the scopes of the `execute` entry.
+
+Rhai hooks receive the split tool's name in `ctx.tool_name`, so update any hook that checks for `execute`.
 
 ### explorer
 

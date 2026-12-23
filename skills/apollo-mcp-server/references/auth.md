@@ -4,7 +4,7 @@
 
 Apollo MCP Server supports OAuth 2.1 authentication for `streamable_http` transport. Auth is configured under `transport.auth` (not at the top level). The `stdio` transport does not support authentication.
 
-The server validates signed JWT bearer access tokens. Each JWT must contain a `kid` header, plus `exp` and `sub` claims. Opaque tokens are not supported.
+The server validates signed JWT bearer access tokens by default. Each JWT must contain a `kid` header, plus `exp` and `sub` claims. To accept opaque access tokens instead, configure [token introspection](#opaque-token-introspection).
 
 ## Configuration
 
@@ -161,6 +161,46 @@ The server tries discovery URLs in order:
 3. OIDC Discovery path-appending (`/<path>/.well-known/openid-configuration`)
 
 The first parseable metadata document is used.
+
+## Opaque Token Introspection
+
+Some authorization servers issue opaque access tokens instead of JWTs (e.g., Okta's org authorization server). Configure `transport.auth.introspection` to validate these with OAuth 2.0 Token Introspection (RFC 7662):
+
+```yaml
+transport:
+  type: streamable_http
+  auth:
+    servers:
+      - https://idp.example.com/oauth2
+    audiences:
+      - mcp-server
+    resource: https://mcp.example.com/mcp
+    introspection:
+      client_id: ${env.INTROSPECTION_CLIENT_ID}
+      client_secret: ${env.INTROSPECTION_CLIENT_SECRET}
+      auth_method: client_secret_basic # or client_secret_post
+```
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `introspection.client_id` | `string` | | Client ID for the introspection endpoint |
+| `introspection.client_secret` | `string` | | Client secret for the introspection endpoint |
+| `introspection.auth_method` | `string` | `client_secret_basic` | How credentials are sent: `client_secret_basic` or `client_secret_post` |
+
+With `introspection` set, every token is introspected and JWTs are not validated locally.
+
+**Requirements:**
+
+- `servers` must list exactly one authorization server (an opaque token doesn't identify its issuer)
+- The server's discovery metadata must contain `issuer` and `introspection_endpoint`
+- When the server URL uses `https`, the `introspection_endpoint` must too (the server won't send credentials over plain HTTP)
+- The server must answer discovery and introspection requests without redirecting
+
+**Validation:** The token is rejected unless the response has `active: true` and a `sub`. The response also passes the same audience, issuer, and scope checks as a JWT.
+
+**Caching:** Active results are cached for 60 seconds, or until `exp` if that comes sooner. Concurrent requests for the same token share one introspection call. The server runs at most 100 concurrent introspection calls; requests exceeding this limit receive `503 Service Unavailable` with `Retry-After: 1`.
+
+> **Security:** Set `rate_limit.per_client: true` when using `introspection`. Without it, a client sending a different fabricated token on each request is not rate limited and can exhaust the 100-call concurrency limit.
 
 ## JWKS Caching
 
