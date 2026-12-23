@@ -95,11 +95,20 @@ introspection:
     enabled: true
     index_memory_bytes: 50000000
     leaf_depth: 1
+    max_results: 5
+    max_paths_per_type: 3
   validate:
     enabled: true
   execute:
     enabled: true
+    split: false
 ```
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `execute.split` | `false` | Expose `execute_query` and `execute_mutation` in place of `execute` |
+| `search.max_results` | `5` | Maximum number of paths to matching types in each result |
+| `search.max_paths_per_type` | `3` | Maximum number of paths to each matching type in a result |
 
 ## Overrides
 
@@ -113,6 +122,7 @@ introspection:
 | `descriptions` | `Map<String, String>` | `{}` | Tool descriptions by operation name |
 | `annotations` | `Map<String, Object>` | `{}` | Tool annotation hints (`title`, `read_only_hint`, `destructive_hint`, `idempotent_hint`, `open_world_hint`) |
 | `required_scopes` | `Map<String, List>` | `{}` | Per-operation OAuth scope requirements |
+| `icons` | `Map<String, Icon[]>` | `{}` | Icons advertised for a tool in `tools/list`, keyed by exact MCP tool name. Each entry is a list of icons with `src`, `mime_type`, `sizes`, `theme` fields |
 | `param_headers` | `Map<String, Map<String, String>>` | `{}` | Header names for operation variables (SEP-2243 `Mcp-Param-*` headers) |
 
 ### Mutation Modes
