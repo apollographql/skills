@@ -310,7 +310,7 @@ const errorTrackingPlugin: ApolloServerPlugin<MyContext> = {
           if (error.extensions?.code === "BAD_USER_INPUT") continue;
 
           // Report to error tracking service
-          await errorTracker.captureException(error.originalError ?? error, {
+          await errorTracker.captureException(error.cause ?? error, {
             extra: {
               operationName: request.operationName,
               query: request.query,
