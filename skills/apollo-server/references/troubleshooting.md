@@ -31,7 +31,7 @@ npm install
 
 This is a subpath export. Ensure:
 
-- Node.js v18+ (for native ESM subpath exports)
+- Node.js v22.18+ (required by Apollo Server 6)
 - TypeScript `moduleResolution` is `bundler`, `node16`, or `nodenext`
 
 ### TypeScript Configuration
@@ -50,7 +50,7 @@ This is a subpath export. Ensure:
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "esModuleInterop": true,
-    "target": "ES2022"
+    "target": "ES2024"
   }
 }
 ```
@@ -67,23 +67,18 @@ interface MyContext {
 const server = new ApolloServer<MyContext>({ typeDefs, resolvers });
 ```
 
-### CommonJS Compatibility
+### ESM-only
 
-Apollo Server 4 is ESM-first. For CommonJS projects:
+Apollo Server 6 is ESM-only (no CommonJS build). Your project must use ESM:
 
-```typescript
-// Use dynamic import
-const { ApolloServer } = await import('@apollo/server');
-
-// Or configure tsconfig for interop
+```json
+// package.json
 {
-  "compilerOptions": {
-    "module": "CommonJS",
-    "esModuleInterop": true,
-    "allowSyntheticDefaultImports": true
-  }
+  "type": "module"
 }
 ```
+
+Node.js v22.12+ can `require()` ESM modules, but using native ESM imports is recommended.
 
 ## Schema Issues
 
@@ -391,7 +386,7 @@ app.use(
 **Error:** Subscriptions not working
 
 ```typescript
-// Apollo Server 4 doesn't include subscription support by default
+// Apollo Server 6 doesn't include subscription support by default
 // Use graphql-ws package
 import { WebSocketServer } from "ws";
 import { useServer } from "graphql-ws/lib/use/ws";

@@ -9,7 +9,7 @@
 
 ## GraphQLError
 
-Apollo Server 4 uses `GraphQLError` from the `graphql` package. Always import from `graphql`, not from Apollo Server.
+Apollo Server 6 uses `GraphQLError` from the `graphql` package. Always import from `graphql`, not from Apollo Server.
 
 ### Basic Usage
 
@@ -68,8 +68,8 @@ new GraphQLError(message, {
     http: { status: 400 },
   },
 
-  // Original error (for stack traces)
-  originalError: caughtError,
+  // Original error (uses standard JS `cause` in v6)
+  cause: caughtError,
 
   // AST node(s) associated with the error
   nodes: fieldNode,
@@ -97,7 +97,33 @@ new GraphQLError(message, {
 | `PERSISTED_QUERY_NOT_SUPPORTED` | Server doesn't support APQ        | 400         |
 | `OPERATION_RESOLUTION_FAILURE`  | Operation couldn't be determined  | 400         |
 | `BAD_REQUEST`                   | Invalid request format            | 400         |
+| `REQUEST_ABORTED`               | Request aborted (client disconnect) | 500       |
 | `INTERNAL_SERVER_ERROR`         | Unexpected server error           | 500         |
+
+### Validation error codes
+
+Apollo Server 6 adds `ApolloServerValidationErrorCode` for validation-specific errors:
+
+```typescript
+import { ApolloServerValidationErrorCode } from "@apollo/server/errors";
+
+// INTROSPECTION_DISABLED - introspection query when introspection is off
+// MAX_RECURSIVE_SELECTIONS_EXCEEDED - query exceeds maxRecursiveSelections limit
+```
+
+### Hiding schema details from errors
+
+Use `validationOptions` to prevent validation errors from suggesting type names:
+
+```typescript
+const server = new ApolloServer({
+  typeDefs,
+  resolvers,
+  validationOptions: { hideSuggestions: true },
+});
+```
+
+This replaces the removed `hideSchemaDetailsFromClientErrors` option from earlier versions. The `hideSuggestions` option also applies to variable coercion errors during execution.
 
 ### Custom Error Classes
 
@@ -154,6 +180,24 @@ throw new NotFoundError("User", id);
 throw new AuthenticationError();
 throw new ForbiddenError("Admin access required");
 throw new ValidationError("Email is invalid", "email");
+```
+
+### unwrapResolverError
+
+The `unwrapResolverError` helper extracts the original error from a resolver-thrown `GraphQLError`. In v6, it uses the standard JS `cause` property instead of `originalError`:
+
+```typescript
+import { unwrapResolverError } from "@apollo/server/errors";
+
+const server = new ApolloServer({
+  typeDefs,
+  resolvers,
+  formatError: (formattedError, error) => {
+    const originalError = unwrapResolverError(error);
+    // originalError is now the value from error.cause (not error.originalError)
+    return formattedError;
+  },
+});
 ```
 
 ### Setting HTTP Status
@@ -294,7 +338,7 @@ const errorLoggingPlugin: ApolloServerPlugin = {
 
           // Different log levels based on error type
           if (code === "INTERNAL_SERVER_ERROR") {
-            console.error("Server Error:", logEntry, error.originalError);
+            console.error("Server Error:", logEntry, error.cause);
           } else if (code === "UNAUTHENTICATED" || code === "FORBIDDEN") {
             console.warn("Auth Error:", logEntry);
           } else {
@@ -325,7 +369,7 @@ const sentryPlugin: ApolloServerPlugin<MyContext> = {
               scope.setExtra("variables", request.variables);
               scope.setUser({ id: contextValue.user?.id });
 
-              Sentry.captureException(error.originalError ?? error);
+              Sentry.captureException(error.cause ?? error);
             });
           }
         }

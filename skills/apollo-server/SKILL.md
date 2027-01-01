@@ -1,23 +1,23 @@
 ---
 name: apollo-server
 description: >
-  Guide for building GraphQL servers with Apollo Server 5.x. Use this skill when:
+  Guide for building GraphQL servers with Apollo Server 6. Use this skill when:
   (1) setting up a new Apollo Server project,
   (2) writing resolvers or defining GraphQL schemas,
   (3) implementing authentication or authorization,
   (4) creating plugins or custom data sources,
   (5) troubleshooting Apollo Server errors or performance issues.
 license: MIT
-compatibility: Node.js v20+, TypeScript 4.7+. Works with Express v4/v5, standalone, Fastify, and serverless.
+compatibility: Node.js v22.18+. Requires graphql@^17.1.0. ESM-only. Works with Express, standalone, Fastify, and serverless.
 metadata:
   author: apollographql
-  version: "1.0.0"
+  version: "1.1.0"
 allowed-tools: Bash(npm:*) Bash(npx:*) Bash(node:*) Read Write Edit Glob Grep
 ---
 
-# Apollo Server 5.x Guide
+# Apollo Server 6 Guide
 
-Apollo Server is an open-source GraphQL server that works with any GraphQL schema. Apollo Server 5 is framework-agnostic and runs standalone or integrates with Express, Fastify, and serverless environments.
+Apollo Server is an open-source GraphQL server that works with any GraphQL schema. Apollo Server 6 is framework-agnostic, ESM-only, and requires Node.js v22.18+ and graphql v17. It runs standalone or integrates with Express, Fastify, and serverless environments.
 
 ## Quick Start
 
@@ -258,7 +258,42 @@ Detailed documentation for specific topics:
 - [Plugins](references/plugins.md) - Server and request lifecycle hooks
 - [Data Sources](references/data-sources.md) - RESTDataSource and DataLoader
 - [Error Handling](references/error-handling.md) - GraphQLError and error formatting
+- [Caching](references/caching.md) - Cache control directive and response caching
+- [Incremental Delivery](references/incremental-delivery.md) - @defer and @stream directives
 - [Troubleshooting](references/troubleshooting.md) - Common issues and solutions
+
+## Server Options (v6)
+
+Apollo Server 6 introduces new constructor options:
+
+```typescript
+const server = new ApolloServer({
+  typeDefs,
+  resolvers,
+  // Limit recursive selections to prevent deeply nested queries
+  maxRecursiveSelections: true, // or a specific number
+  // Control validation behavior
+  validationOptions: { hideSuggestions: true },
+  // Control execution behavior (e.g., max variable coercion errors)
+  executionOptions: { maxCoercionErrors: 50 },
+});
+```
+
+| Option | Description |
+|--------|-------------|
+| `maxRecursiveSelections` | `true` for default limit, or a number. Rejects queries exceeding the limit. |
+| `validationOptions` | Options passed to `validate()`. Use `{ hideSuggestions: true }` to hide schema details from client errors. |
+| `executionOptions` | Options passed to execution. Use `{ maxCoercionErrors: N }` to limit variable coercion errors. |
+| `dangerouslyDisableValidation` | Skips operation validation entirely. Not recommended for production. |
+
+### AbortSignal support
+
+Requests can carry an `AbortSignal`. The `startStandaloneServer` fires it on client disconnect. Resolvers can observe it via `info.getAbortSignal()`. Aborted requests fail with a `REQUEST_ABORTED` error code.
+
+### Removed options
+
+- `hideSchemaDetailsFromClientErrors` - use `validationOptions: { hideSuggestions: true }` instead
+- `status400ForVariableCoercionErrors` - variable coercion errors always return 400 in v6
 
 ## Key Rules
 
@@ -278,14 +313,15 @@ Detailed documentation for specific topics:
 
 ### Performance
 
-- Use `@defer` and `@stream` for large responses
+- Use `@defer` and `@stream` for [incremental delivery](references/incremental-delivery.md) of large responses (fully supported in v6 with graphql v17)
 - Implement DataLoader to solve N+1 queries
 - Consider persisted queries for production
-- Use caching headers and CDN where appropriate
+- Use `@cacheControl` directive and [server-side caching](references/caching.md) for response caching
+- Use `maxRecursiveSelections` to limit recursive query depth
 
 ## Ground Rules
 
-- ALWAYS use Apollo Server 5.x patterns (not v4 or earlier)
+- ALWAYS use Apollo Server 6 patterns (not v5 or earlier)
 - ALWAYS type your context with TypeScript generics
 - ALWAYS use `GraphQLError` from `graphql` package for errors
 - NEVER expose stack traces in production errors
